@@ -53,6 +53,21 @@ Only overlay 12 (battle engine) is touched, six small Thumb patches in the two
 EXP routines (split calculation and per-Pokémon award). The Exp. Share item
 itself is left as is; it just no longer changes anything.
 
+Eggs are skipped by the EXP award loop. If you used an earlier patch and
+encountered a post-battle hang with an egg in the party, rebuild from your
+original, unmodified ROM. Resume from an in-game save rather than a save state,
+which can retain the old battle-engine code in memory.
+
+## Tests
+
+The regression tests execute the patched egg-selection instructions without
+requiring a ROM or save file:
+
+```bash
+pip install ndspy unicorn
+python -m unittest -v
+```
+
 ## If the patch does not work on a ROM listed as compatible
 
 A ROM marked as compatible can still fail to patch (different dump, header or revision, modified file, tool quirk). If that happens, do not give up. Try one of these instead:

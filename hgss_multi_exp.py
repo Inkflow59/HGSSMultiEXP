@@ -176,7 +176,11 @@ def _french_hgss_patches() -> tuple[Patch, ...]:
         Patch(
             0x2245906,
             bytes.fromhex("0004000c0121052232f63bfa332811d0"),
-            bytes.fromhex("0028" "17d0") + thumb_nops(6),
+            bytes.fromhex(
+                "0028"  # cmp r0, #0 (egg flag)
+                "17d0"  # beq 0x224593a (select a non-egg)
+                "0fe0"  # b 0x224592c (advance past an egg)
+            ) + thumb_nops(5),
             "EXP award loop: every non-egg Pokemon is eligible (was: hold effect == Exp. Share)",
             wild=((8, 12),),
         ),
@@ -243,10 +247,7 @@ def apply_patches(rom: ndspy.rom.NintendoDSRom, version: Version) -> None:
 
     for patch in version.patches:
         start = patch.address - OVERLAY_BASE + version.shift
-        new = bytearray(patch.new)
-        for lo, hi in patch.wild:  # keep the release's own bytes there
-            new[lo:hi] = data[start + lo : start + hi]
-        data[start : start + len(new)] = new
+        data[start : start + len(patch.new)] = patch.new
 
     # Store the overlay back (recompressed, as in the original ROM).  When it
     # still fits in its original slot it is zero-padded to the original size,
